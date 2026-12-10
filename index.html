@@ -254,6 +254,16 @@ body{background:linear-gradient(180deg,#d9eeff 0,#eef7ff 420px,#fff 100%) fixed}
 .var,.pd-sub,.exSub,#exSub,.sub,.pd-row span:last-child,.cat,.credit{color:var(--mut)}
 .cat[aria-pressed=true]{color:#0a7cff}
 .var{font-size:12.5px}
+/* ===== menu promo Buy 1 / Buy 2 ===== */
+.buy{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:14px;padding:13px 16px;margin:0 0 4px;background:linear-gradient(90deg,#ff7a1a,#ffa24d);color:#fff;text-align:left;box-shadow:0 4px 14px rgba(255,122,26,.35);cursor:pointer}
+.buy[hidden]{display:none}
+.bt{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.buy small{display:block;margin-top:2px;opacity:.95;font-size:12px;color:#fff}
+.bgo{background:#fff;color:#e8590c;border-radius:99px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.bx{font-size:12px;color:#c2410c;font-weight:600;margin-top:2px}
+.buybox{border:1.5px dashed #ff9f45;background:#fff6ee;border-radius:10px;padding:10px 12px;margin:12px 0;font-size:13px;color:#3b2412}
+.buybox b:first-child{display:block;margin-bottom:4px;color:#c2410c}
+.hint{background:#fff6ee;border:1px dashed #ff9f45;color:#c2410c;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -265,6 +275,7 @@ body{background:linear-gradient(180deg,#d9eeff 0,#eef7ff 420px,#fff 100%) fixed}
 
 <div class="w">
   <div class="hero" id="hero"></div>
+  <button class="buy" id="buyBtn" type="button" hidden><span class="bl"><span class="bt" id="buyT">BUY 1 GET 30% · BUY 2 GET 50%</span><small id="buySub"></small></span><span class="bgo">Lihat ›</span></button>
   <div class="sec-h" id="katSec"><h2>Kategori</h2><button id="allCat">Semua ›</button></div>
   <div class="cats" id="cats"></div>
 </div>
@@ -309,6 +320,10 @@ var C={BLK:"#1c1c1c",MAR:"#8b1e2d",OLI:"#6b7040",NOC:"#cfcfc9",NVY:"#1e3a5f",NAV
 var CN={BLK:"Hitam",OLI:"Hijau Army",NAV:"Biru Dongker",GRY:"Abu-abu",BRW:"Coklat",BLU:"Biru",GRE:"Hijau",KHK:"Khaki",WHT:"Putih",DGR:"Abu Tua",TER:"Terakota",RED:"Merah",PNK:"Pink",MAR:"Marun",CRE:"Krem",DBR:"Coklat Tua",ORA:"Oranye",YEL:"Kuning",PUR:"Ungu",MUS:"Mustard",OWH:"Putih Tulang",LGY:"Abu Muda",DPI:"Pink Tua",LBL:"Biru Muda",DBL:"Biru Tua",LGE:"Hijau Muda",DGN:"Hijau Tua",TAN:"Coklat Muda",MGY:"Abu",TEA:"Teal",SIL:"Silver",TOS:"Toska",CAM:"Camo",LIL:"Lilac",BEI:"Beige",BGE:"Beige",LIM:"Lime",GLD:"Emas",NOC:"Tanpa Warna"};
 var cn=function(c){return CN[c]||c||"-"};
 var LBL={},GLBL={};
+var BUY={t1:30,t2:50,total:0};
+function buyTier(){var n=cart.reduce(function(a,i){return a+(i.bx?i.q:0)},0);return n>=2?BUY.t2:n===1?BUY.t1:0}
+function up(i){if(!i.bx||!i.p)return i.price;var t=buyTier();return t?Math.min(i.price,Math.round(i.p*(100-t)/10000)*100):i.price}
+function bp2(p,price){return Math.min(price,Math.round(p*(100-BUY.t2)/10000)*100)}
 var EMO={Backpack:"🎒",Footwear:"👟",Apparel:"👕",Accessories:"🧢",Equipment:"⛺"};
 var $=function(id){return document.getElementById(id)};
 var rp=function(n){return "Rp"+Number(n).toLocaleString("id-ID")};
@@ -346,6 +361,7 @@ function card(p){
   '<div class="img"></div><div class="nm">'+esc(p.n)+'</div>'+
   '<div class="var"><i style="background:'+(C[cs[0]]||"#8a8d90")+'"></i>'+esc(line)+'</div>'+
   '<div class="pr">'+rp(p.price)+(p.d?'<s>'+rp(p.p)+'</s>':'')+'</div>'+
+  (p.bx?'<div class="bx">Beli 2: '+rp(bp2(p.p,p.price))+'/pcs (hemat '+BUY.t2+'%)</div>':'')+
   '<div class="stk">'+(p.st>0&&p.st<=cfg.batas?'Sisa '+p.st+' pcs':'')+'</div>';
   setImg(x.querySelector(".img"),p.photo,p.gr);
   x.querySelector(".heart").onclick=function(e){e.stopPropagation();fav[p.id]=!fav[p.id];save();var b=e.currentTarget;b.textContent=fav[p.id]?"♥":"♡";b.setAttribute("aria-pressed",!!fav[p.id])};
@@ -376,6 +392,7 @@ function renderTags(){
   var t=$("tags");t.innerHTML="";var n=0;
   function add(txt,fn){var b=document.createElement("button");b.className="tag";b.type="button";b.textContent=txt+"  ✕";b.onclick=fn;t.appendChild(b)}
   if(favMode)add("Favorit",function(){favMode=false;$("navFav").classList.remove("on");startList()});
+  if(cat==="__buy")add("Buy 1 Get "+BUY.t1+"% · Buy 2 Get "+BUY.t2+"%",function(){cat="Semua";chips(CATS);startList()});
   if(cat==="__promo")add("Promo",function(){cat="Semua";chips(CATS);startList()});
   if(F.sub){n++;add(LBL[F.sub]||F.sub,function(){F.sub="";startList()})}
   if(F.gd){n++;add(GD.filter(function(g){return g[0]===F.gd})[0][1],function(){F.gd="";startList()})}
@@ -442,6 +459,7 @@ function pump(){
 function checkMore(){var s=$("sentinel");if(!done&&!busy&&s.getBoundingClientRect().top<window.innerHeight+1500)pump()}
 if("IntersectionObserver" in window){new IntersectionObserver(function(en){if(en[0].isIntersecting)checkMore()},{rootMargin:"1500px"}).observe($("sentinel"))}
 var tm;$("q").addEventListener("input",function(){q=this.value;clearTimeout(tm);tm=setTimeout(function(){fetchList(true);$("explore").scrollIntoView({behavior:"smooth"})},350)});
+$("buyBtn").onclick=function(){goTo("__buy")};
 $("allCat").onclick=function(){setCat("Semua")};
 $("allPromo").onclick=function(){cat="__promo";chips(CATS);fetchList(true);$("explore").scrollIntoView({behavior:"smooth"})};
 $("home").onclick=function(){var dirty=cat!=="Semua"||favMode||F.sub||F.gd||F.pr>=0||F.promo||q;if(dirty){resetAll();startList()}window.scrollTo({top:0,behavior:"smooth"})};
@@ -457,7 +475,7 @@ function goTo(t){
   if(gm)t=gm.name;
   else{Object.keys(SUBS).forEach(function(g){SUBS[g].forEach(function(s){if(s.name.toLowerCase()===tl||String(s.label||"").toLowerCase()===tl)t=s.name})})}
   var isGrp=CATS.some(function(c){return c.name===t});
-  if(t==="__promo"||isGrp)cat=t;else{cat="Semua";if(t&&t!=="Semua")F.sub=t}
+  if(t==="__promo"||t==="__buy"||isGrp)cat=t;else{cat="Semua";if(t&&t!=="Semua")F.sub=t}
   chips(CATS);startList();$("explore").scrollIntoView({behavior:"smooth"});
 }
 function renderHero(list){
@@ -492,6 +510,7 @@ function drawPd(){
   (p.desc?'<p class="pd-sub" style="margin:8px 0 0">'+esc(p.desc)+'</p>':'')+
   '<div class="pd-row"><span>Warna</span><span>'+cs.length+' pilihan</span></div><div class="opts">'+sw+'</div>'+
   (showSize?'<div class="pd-row"><span>Ukuran</span><span>Dipilih: '+esc(v.size||"-")+'</span></div><div class="opts">'+sz+'</div>':'')+
+  (v.bx?'<div class="buybox"><b>🔥 Promo Buy 1 Get '+BUY.t1+'% · Buy 2 Get '+BUY.t2+'%</b><div>Beli 1 pcs: <b>'+rp(v.price)+'</b></div><div>Beli 2 pcs atau lebih (kombinasi produk promo apa saja): <b>'+rp(bp2(v.p,v.price))+'</b>/pcs</div></div>':'')+
   '<div class="stk2">'+esc(v.label||"")+'</div>'+
   '<div class="spec"><span>SKU</span><span>'+esc(v.sku)+'</span><span>Warna</span><span>'+esc(cn(selC))+'</span>'+(showSize?'<span>Ukuran</span><span>'+esc(v.size||"-")+'</span>':'')+'<span>Kategori</span><span>'+esc(GLBL[p.gr]||p.gr)+' › '+esc(p.cl||p.c)+'</span></div>'+
   '<div class="note">🏪 Bisa diambil langsung di toko atau dikirim lewat JNE, GoSend, AnterAja.</div></div>';
@@ -511,45 +530,47 @@ $("pdShare").onclick=function(){var t=cur.n+" — "+rp(vOf().price);if(navigator
 /* ---------- keranjang ---------- */
 var ct=$("ct");
 function cartCount(){return cart.reduce(function(a,i){return a+i.q},0)}
-function cartTotal(){return cart.reduce(function(a,i){return a+i.price*i.q},0)}
+function cartTotal(){return cart.reduce(function(a,i){return a+up(i)*i.q},0)}
 function drawCart(){
   var n=cartCount(),bd=$("bdg");bd.hidden=!n;bd.textContent=n;
   var l=$("ctList");
   if(!cart.length){l.innerHTML='<div class="empty">Keranjang masih kosong. Pilih produk, lalu ketuk Tambah ke keranjang.</div>'}
   else{l.innerHTML="";cart.forEach(function(i,ix){
     var d=document.createElement("div");d.className="ci";
-    d.innerHTML='<div class="ic"></div><div><b>'+esc(i.n)+'</b><small>'+esc(cn(i.col))+(i.size&&i.size!=="-"?' · '+esc(i.size):'')+'</small><div class="qty"><button type="button" aria-label="Kurangi">−</button><span>'+i.q+'</span><button type="button" aria-label="Tambah">+</button></div></div><div class="pp">'+rp(i.price*i.q)+'<br><button class="rm" type="button">Hapus</button></div>';
+    d.innerHTML='<div class="ic"></div><div><b>'+esc(i.n)+'</b><small>'+esc(cn(i.col))+(i.size&&i.size!=="-"?' · '+esc(i.size):'')+'</small><div class="qty"><button type="button" aria-label="Kurangi">−</button><span>'+i.q+'</span><button type="button" aria-label="Tambah">+</button></div></div><div class="pp">'+rp(up(i)*i.q)+'<br><button class="rm" type="button">Hapus</button></div>';
     setImg(d.querySelector(".ic"),i.photo,i.c);
     var b=d.querySelectorAll("button");
     b[0].onclick=function(){i.q--;if(i.q<1)cart.splice(ix,1);save();drawCart()};
     b[1].onclick=function(){if(i.q>=i.st){toast("Stok terbatas");return}i.q++;save();drawCart()};
     b[2].onclick=function(){cart.splice(ix,1);save();drawCart()};
     l.appendChild(d)})}
+  var nb=cart.reduce(function(a,i){return a+(i.bx?i.q:0)},0);
+  if(nb>0){var hnt=document.createElement("div");hnt.className="hint";hnt.textContent=nb===1?"🔥 Tambah 1 pcs produk promo lagi — diskon naik jadi "+BUY.t2+"% untuk semua produk promo.":"🔥 Diskon "+BUY.t2+"% berlaku untuk "+nb+" pcs produk promo.";l.insertBefore(hnt,l.firstChild)}
   $("ctTot").textContent=rp(cartTotal());$("ctWa").disabled=!cart.length;
 }
 $("pdCart").onclick=function(){
   var v=vOf(),f=cart.filter(function(i){return i.sku===v.sku})[0];
   if(f){if(f.q>=v.st){toast("Stok terbatas");return}f.q++;f.st=v.st}
-  else cart.push({sku:v.sku,n:cur.n,c:cur.gr,col:v.col,size:v.size,price:v.price,q:1,st:v.st,photo:v.photo||cur.photo});
+  else cart.push({sku:v.sku,n:cur.n,c:cur.gr,col:v.col,size:v.size,price:v.price,p:v.p,bx:v.bx||0,q:1,st:v.st,photo:v.photo||cur.photo});
   save();pd.close();drawCart();toast("Ditambahkan ke keranjang");
 };
 $("cartBtn").onclick=function(){drawCart();ct.showModal()};
 $("ctX").onclick=function(){ct.close()};
 ct.addEventListener("click",function(e){if(e.target===ct)ct.close()});
 $("ctWa").onclick=function(){
-  var t="Halo, saya ingin memesan:\n"+cart.map(function(i,n){return (n+1)+". "+i.n+" ("+i.col+(i.size&&i.size!=="-"?", "+i.size:"")+") [SKU "+i.sku+"] x"+i.q+" = "+rp(i.price*i.q)}).join("\n")+"\nTotal: "+rp(cartTotal());
+  var t="Halo, saya ingin memesan:\n"+cart.map(function(i,n){return (n+1)+". "+i.n+" ("+i.col+(i.size&&i.size!=="-"?", "+i.size:"")+") [SKU "+i.sku+"] x"+i.q+" = "+rp(up(i)*i.q)}).join("\n")+(buyTier()?"\nPromo Buy 1 Get "+BUY.t1+"% / Buy 2 Get "+BUY.t2+"% aktif: diskon "+buyTier()+"% untuk produk promo":"")+"\nTotal: "+rp(cartTotal());
   window.open("https://wa.me/"+cfg.wa+"?text="+encodeURIComponent(t),"_blank","noopener");
 };
 
 /* ---------- mulai ---------- */
 load();drawCart();
 function applyInit(r){
-  cfg=r.cfg;SUBS=r.subs||{};LBL={};GLBL={};Object.keys(SUBS).forEach(function(g){SUBS[g].forEach(function(s){LBL[s.name]=s.label||s.name})});(r.cats||[]).forEach(function(c){GLBL[c.name]=c.label||c.name});$("shop").textContent=cfg.nama;total0=r.total;CATS=r.cats;chips(CATS);
+  cfg=r.cfg;BUY=r.buy||BUY;$("buyT").textContent="BUY 1 GET "+BUY.t1+"% · BUY 2 GET "+BUY.t2+"%";$("buySub").textContent=BUY.total+" produk ikut promo — makin banyak, makin hemat";$("buyBtn").hidden=!(BUY.total>0);SUBS=r.subs||{};LBL={};GLBL={};Object.keys(SUBS).forEach(function(g){SUBS[g].forEach(function(s){LBL[s.name]=s.label||s.name})});(r.cats||[]).forEach(function(c){GLBL[c.name]=c.label||c.name});$("shop").textContent=cfg.nama;total0=r.total;CATS=r.cats;chips(CATS);
   renderHero(r.banners&&r.banners.length?r.banners:DEF_BANNER);
   var rail=$("rail");rail.innerHTML="";var fr=document.createDocumentFragment();r.promo.forEach(function(p){fr.appendChild(card(p))});rail.appendChild(fr);
   $("promoSub").textContent=r.promoTotal+" produk diskon tersedia di toko";
 }
-function okInit(r){return !!(r&&r.ver>=4&&r.cats&&r.cats.length<=8)}
+function okInit(r){return !!(r&&r.ver>=5&&r.cats&&r.cats.length<=8)}
 var ci=null;try{ci=JSON.parse(localStorage.getItem("toko_init3")||"null")}catch(e){}
 if(!okInit(ci))ci=null;
 if(ci)applyInit(ci);
